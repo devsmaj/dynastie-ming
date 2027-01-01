@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowDown, ArrowRight, ArrowUpRight, BedDouble, ChevronDown, Clock3, Facebook, MapPin, Menu, Phone, Utensils, Wine, X } from 'lucide-react';
 
 function WhatsAppIcon() {
@@ -19,20 +19,39 @@ const images = {
 };
 const links = [['Accueil','#home'],['À propos','#about'],['Services','#services'],['Galerie','#gallery'],['Avis','#reviews'],['Contact','#contact']];
 
+const confettiPieces = Array.from({ length: 46 }, (_, i) => ({
+  left: (i * 37 + 11) % 100,
+  delay: (i % 12) * 0.045,
+  drift: ((i * 19) % 160) - 80,
+  spin: (i * 73) % 360,
+  color: ['#d6b36f', '#f4e7c3', '#b72e35', '#ffffff', '#4d8a68'][i % 5],
+}));
+
 export default function App() {
   const [open, setOpen] = useState(false);
   const [english, setEnglish] = useState(false);
+  const [celebrationKey, setCelebrationKey] = useState(0);
+  const [showCelebration, setShowCelebration] = useState(false);
+  const celebrate = () => {
+    setCelebrationKey((value) => value + 1);
+    setShowCelebration(true);
+  };
+  useEffect(() => {
+    if (!showCelebration) return;
+    const timer = window.setTimeout(() => setShowCelebration(false), 3200);
+    return () => window.clearTimeout(timer);
+  }, [celebrationKey, showCelebration]);
   const t = (fr: string, en: string) => english ? en : fr;
   const close = () => setOpen(false);
   return <div className="site">
     <div className="topline"><span><MapPin size={13}/> Quartier Chagoua, N’Djamena</span><span>RESTAURANT · BAR · HÉBERGEMENT</span></div>
     <header className="header">
-      <a className="brand" href="#home" onClick={close}><img className="brand-logo" src="/dynastie-ming-logo.jpg" alt="Dynastie Ming logo" /><span><b>DYNASTIE MING</b><small>RESTAURANT · BAR · HÉBERGEMENT</small></span></a>
+      <a className="brand" href="#home" onClick={close}><span className="brand-emblem"><img className="brand-logo" src="/dynastie-ming-logo.jpg" alt="Dynastie Ming logo" /><span className="year-ribbon">2027</span></span><span><b>DYNASTIE MING</b><small>RESTAURANT · BAR · HÉBERGEMENT</small></span></a>
       <nav className={open ? 'nav nav-open' : 'nav'}>{links.map(([label,href])=><a href={href} key={href} onClick={close}>{label}</a>)}<a className="mobile-contact" href={WHATSAPP} target="_blank" rel="noreferrer">Nous contacter</a></nav>
       <div className="actions"><button className="lang" onClick={()=>setEnglish(!english)}>{english?'FR':'EN'} <ChevronDown size={13}/></button><a className="header-button" href={WHATSAPP} target="_blank" rel="noreferrer"><WhatsAppIcon/> {t('Nous contacter','Contact us')}</a><button className="menu-button" aria-label="Toggle navigation" onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button></div>
     </header>
     <main>
-      <section className="hero" id="home"><img src={images.hero} alt="Ambiance élégante de restaurant" /><div className="shade"/><div className="hero-copy"><span className="eyebrow">VOTRE ADRESSE À N’DJAMENA</span><h1>{t('Un lieu.\nPlusieurs expériences.','One place.\nMany experiences.')}</h1><p>{t('Un espace dédié à la restauration, aux moments de détente et à l’hébergement.','A destination for dining, relaxing moments and accommodation.')}</p><div className="hero-actions"><a className="gold-button" href="#services">{t('Découvrir nos services','Explore our services')} <ArrowUpRight size={16}/></a><a className="outline-button" href={WHATSAPP} target="_blank" rel="noreferrer"><WhatsAppIcon/> WhatsApp</a></div></div><a className="scroll" href="#about"><ArrowDown size={15}/> DÉFILER</a><span className="hero-count">01 <i/> 03</span></section>
+      <section className="hero" id="home"><img src={images.hero} alt="Ambiance élégante de restaurant" /><div className="shade"/><div className="hero-copy"><span className="eyebrow">VOTRE ADRESSE À N’DJAMENA</span><button className="celebrate-button" onClick={celebrate} aria-label="Lancer les feux d’artifice du Nouvel An">✦ BONNE ANNÉE 2027 <span>CLIQUEZ POUR CÉLÉBRER</span></button><h1>{t('Un lieu.\nPlusieurs expériences.','One place.\nMany experiences.')}</h1><p>{t('Un espace dédié à la restauration, aux moments de détente et à l’hébergement.','A destination for dining, relaxing moments and accommodation.')}</p><div className="hero-actions"><a className="gold-button" href="#services">{t('Découvrir nos services','Explore our services')} <ArrowUpRight size={16}/></a><a className="outline-button" href={WHATSAPP} target="_blank" rel="noreferrer"><WhatsAppIcon/> WhatsApp</a></div></div><a className="scroll" href="#about"><ArrowDown size={15}/> DÉFILER</a><span className="hero-count">01 <i/> 03</span></section>
       <section className="intro wrap" id="about"><span className="eyebrow dark">01 / BIENVENUE</span><div className="intro-grid"><h2>{t('L’art de recevoir,\nà votre manière.','The art of hosting,\nyour way.')}</h2><div><p>{t('Dynastie Ming réunit restaurant, bar et hébergement dans un même établissement à N’Djamena. Que vous veniez pour partager un repas, prendre un verre ou vous renseigner sur nos chambres, notre équipe est à votre écoute.','Dynastie Ming brings together a restaurant, bar and accommodation in N’Djamena. Whether you are joining us for a meal, a drink or an accommodation enquiry, our team is here to help.')}</p><a className="text-link" href="#contact">{t('Nous trouver','Find us')} <ArrowRight size={16}/></a></div></div></section>
       <section className="services" id="services"><div className="wrap"><div className="section-head"><div><span className="eyebrow dark">02 / NOS ESPACES</span><h2>{t('À chacun son moment.','A place for every moment.')}</h2></div><p>{t('Trois façons de profiter de Dynastie Ming.','Three ways to experience Dynastie Ming.')}</p></div><div className="cards">
         <article className="card card-feature"><div className="photo"><img src={images.dining} alt="Salle de restaurant, image illustrative" loading="lazy"/><span>01</span></div><div className="card-copy"><Utensils/><div><h3>Restaurant</h3><p>{t('Un cadre pour vos repas et vos retrouvailles. Contactez-nous pour découvrir la carte.','A welcoming setting for meals and get-togethers. Contact us for the menu.')}</p><a href={WHATSAPP} target="_blank" rel="noreferrer">{t('Demander la carte','Ask for the menu')} <ArrowUpRight size={14}/></a></div></div></article>
@@ -44,7 +63,11 @@ export default function App() {
       <section className="reviews" id="reviews"><div className="wrap"><span className="eyebrow">04 / AVIS CLIENTS</span><h2>{t('Votre expérience compte.','Your experience matters.')}</h2><p>{t('Nous serons heureux de partager ici les avis authentiques de nos clients.','We look forward to sharing genuine guest feedback here.')}</p><div className="review-box"><span>“</span><div><b>{t('Les avis de nos clients seront bientôt disponibles.','Guest reviews will be added here soon.')}</b><small>{t('Aucun témoignage vérifié fourni pour le moment.','No verified testimonials have been supplied yet.')}</small></div></div></div></section>
       <section className="contact wrap" id="contact"><div><span className="eyebrow dark">05 / CONTACT</span><h2>{t('Parlons de votre prochaine visite.','Let’s plan your next visit.')}</h2><p>{t('Une question sur le restaurant, le bar ou l’hébergement ? Contactez directement notre établissement.','Have a question about the restaurant, bar or accommodation? Get in touch with our team.')}</p><a className="dark-button" href={WHATSAPP} target="_blank" rel="noreferrer"><WhatsAppIcon/> {t('Écrire sur WhatsApp','Message on WhatsApp')}</a></div><div className="details"><div><MapPin/><section><small>ADRESSE</small><p>{ADDRESS}</p><a href="https://www.google.com/maps/search/?api=1&query=Dynastie+Ming%2C+Quartier+Chagoua%2C+N%27Djamena%2C+Tchad" target="_blank" rel="noreferrer">Google Maps <ArrowUpRight size={13}/></a></section></div><div><Phone/><section><small>TÉLÉPHONE</small><p>+235 60 95 55 96</p><a href={'tel:'+PHONE}>Appeler <ArrowUpRight size={13}/></a></section></div><div><Clock3/><section><small>HORAIRES</small><p>{t('Contactez-nous pour confirmer les horaires.','Contact us to confirm opening hours.')}</p></section></div></div></section>
     </main>
-    <footer className="footer"><div className="footer-main"><a className="brand" href="#home"><img className="brand-logo" src="/dynastie-ming-logo.jpg" alt="Dynastie Ming logo" /><span><b>DYNASTIE MING</b><small>RESTAURANT · BAR · HÉBERGEMENT</small></span></a><p>{t('Restaurant, bar et hébergement à N’Djamena.','Restaurant, bar and accommodation in N’Djamena.')}</p><div className="social"><a href="https://www.facebook.com/112483418040022/" target="_blank" rel="noreferrer" aria-label="Facebook"><Facebook/></a><a href={WHATSAPP} target="_blank" rel="noreferrer" aria-label="WhatsApp"><WhatsAppIcon/></a></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Dynastie Ming. Tous droits réservés.</span><div>{links.slice(1,4).map(([label,href])=><a href={href} key={href}>{label}</a>)}</div><a href="#home">Retour en haut ↑</a></div></footer>
+    <footer className="footer"><div className="footer-main"><a className="brand" href="#home"><span className="brand-emblem"><img className="brand-logo" src="/dynastie-ming-logo.jpg" alt="Dynastie Ming logo" /><span className="year-ribbon">2027</span></span><span><b>DYNASTIE MING</b><small>RESTAURANT · BAR · HÉBERGEMENT</small></span></a><p>{t('Restaurant, bar et hébergement à N’Djamena.','Restaurant, bar and accommodation in N’Djamena.')}</p><div className="social"><a href="https://www.facebook.com/112483418040022/" target="_blank" rel="noreferrer" aria-label="Facebook"><Facebook/></a><a href={WHATSAPP} target="_blank" rel="noreferrer" aria-label="WhatsApp"><WhatsAppIcon/></a></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Dynastie Ming. Tous droits réservés.</span><div>{links.slice(1,4).map(([label,href])=><a href={href} key={href}>{label}</a>)}</div><a href="#home">Retour en haut ↑</a></div></footer>
+    {showCelebration && <div className="celebration-layer" key={celebrationKey} aria-hidden="true">
+      <div className="celebration-message">✨ HAPPY NEW YEAR 2027 ✨</div>
+      {confettiPieces.map((piece, index) => <i key={index} style={{ left: piece.left + '%', animationDelay: piece.delay + 's', backgroundColor: piece.color, transform: 'rotate(' + piece.spin + 'deg)', ['--drift' as string]: piece.drift + 'px' }} />)}
+    </div>}
     <a className="float-wa" href={WHATSAPP} target="_blank" rel="noreferrer" aria-label="WhatsApp"><WhatsAppIcon/></a>
   </div>;
 }
