@@ -11,3 +11,7 @@
   96%{transform:rotate(5deg)}
 }
 @media(prefers-reduced-motion:reduce){.whatsapp-icon{animation:none}}
+
+/* Official Dynastie Ming emblem */
+.brand-logo{width:58px;height:58px;object-fit:contain;display:block;flex:0 0 auto;border-radius:50%;}
+@media(max-width:760px){.brand-logo{width:46px;height:46px}}
